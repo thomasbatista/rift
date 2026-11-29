@@ -80,3 +80,5 @@ Unknown parts are written as `{name}` in `url`. Backends and frontends often nam
 - Constants imported from other files, and `fetch`, `window.fetch`, `globalThis.fetch` and `self.fetch`.
 - The HTTP method is read only from a plain `method: "POST"` (no `method` means GET). A spread, a `{ method }` shorthand, a variable, or an options object built elsewhere may hide it, so the call is reported as `dynamic` with method `UNKNOWN` instead of being guessed.
 - A URL must start with fixed text. One that starts with something unknown could be any path, so it is reported as `dynamic`.
+- `axios` calls: `axios.get(...)` and the other verbs, `axios({ ... })`, `.request({ ... })`, and instances from `axios.create({ baseURL })` (also when imported from another file). The `baseURL` is joined to the URL the way axios does it.
+- Absolute URLs (`https://host/...`, `//host/...`) point to another server, so they are reported as `dynamic`.

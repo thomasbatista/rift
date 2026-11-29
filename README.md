@@ -113,11 +113,11 @@ node scripts/rift-scan.mjs \
 
 ## What rift does not do (yet)
 
-rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands `fetch` calls in `.ts`/`.tsx` files, it checks endpoints and methods but not response fields, and a URL it cannot work out is reported as unread.
+rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands `fetch` and `axios` calls in `.ts`/`.tsx` files, it checks endpoints and methods but not response fields, and a URL it cannot work out is reported as unread.
 
 ## Roadmap
 
-- [ ] `axios` support
+- [x] `axios` support
 - [ ] `MISSING_FIELD`: fields the frontend reads that the backend does not return
 - [ ] A released jar, so the GitHub Action starts in seconds
 - [ ] A summary comment on the pull request

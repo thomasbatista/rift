@@ -4,7 +4,9 @@ rift would rather stay quiet than guess, so most of the list below is things it 
 
 ## What the extractor reads
 
-- **Only `fetch`** (and `window.fetch`, `globalThis.fetch`, `self.fetch`). `axios`, `XMLHttpRequest` and your own wrappers such as `api.get("/x")` are not detected at all: those calls simply do not show up in the report. `fetch(new URL(...))` and `fetch(new Request(...))` are detected but reported as unread.
+- **`fetch`** (also `window.fetch`, `globalThis.fetch`, `self.fetch`) **and `axios`**: `axios.get/post/put/patch/delete/head/options(...)`, `axios({ ... })`, `.request({ ... })`, and instances made with `axios.create({ baseURL })`, including instances imported from another file. A `baseURL` is joined to the URL the way axios does it, unless the URL is absolute.
+- **Nothing else.** `XMLHttpRequest`, other HTTP clients (`ky`, `ofetch`, Angular's `HttpClient`) and your own wrappers such as `api.get("/x")` that do not come from `axios.create` are not detected at all: those calls simply do not show up in the report. An axios instance kept in an object property (`this.http = axios.create(...)`) is not detected either, and neither is a `baseURL` set with `axios.defaults.baseURL` or rewritten by an interceptor: rift only reads the call site. `fetch(new URL(...))` and `fetch(new Request(...))` are detected but reported as unread.
+- **Absolute URLs are not checked.** A URL such as `https://api.github.com/users` points to another server, so it cannot be compared with the backend's paths and is reported as unread.
 - **Only `.ts` and `.tsx` files.** `.js`, `.jsx`, `.vue` and `.svelte` are not scanned.
 
 ## What it can work out about a URL
