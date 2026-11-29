@@ -61,3 +61,17 @@ jobs:
           frontend: examples/drift-demo/frontend
           spec: examples/drift-demo/openapi.json
           fail-on: never
+
+
+  released-action:
+    name: The released action works
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run the released action on the demo (fail-on never, so this job passes)
+        uses: thomasbatista/rift@v0.1.0
+        with:
+          frontend: examples/drift-demo/frontend
+          spec: examples/drift-demo/openapi.json
+          fail-on: never
