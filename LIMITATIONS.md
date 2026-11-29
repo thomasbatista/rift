@@ -43,5 +43,5 @@ The method is read only from a plain `method: "POST"` (no `method` means GET). I
 
 - Needs Java 21+ and Node 22+. Specs must be Swagger 2.0 or OpenAPI 3.
 - Speed was measured only on the Focalboard webapp (about 5 seconds on Linux). Larger codebases are untested.
-- The GitHub Action compiles rift on every run (1 to 2 minutes).
+- The GitHub Action downloads the released files when you pin a version (`@v0.1.0`). Using `@main` builds rift from source on every run (1 to 2 minutes).
 - Annotations appear inline in the pull request diff only when the reported line is part of the diff. Otherwise they show in the Checks tab.

@@ -49,14 +49,23 @@ The one call rift could not read (`fetch(url)` with `url` coming from a paramete
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: thomasbatista/rift@main
+- uses: thomasbatista/rift@v0.1.0
   with:
     frontend: webapp/src
     spec: server/openapi.json
     base-url: this.getBaseURL()   # optional, see below
 ```
 
-Findings that fail the build show up as error annotations on the exact file and line. The action builds rift from source on every run (1 to 2 minutes) until there is a released jar.
+Findings that fail the build show up as error annotations on the exact file and line. Pinning a version (`@v0.1.0`) makes the action download the released files, so it starts in seconds. `@main` builds rift from source instead (1 to 2 minutes).
+
+## Without the Action
+
+Download `rift.jar` and `rift-extractor.cjs` from the [latest release](https://github.com/thomasbatista/rift/releases/latest). You need Java 21+ and Node 20+, and nothing else:
+
+```bash
+node rift-extractor.cjs <frontend-dir> consumption-graph.json
+java -jar rift.jar check --spec <openapi.json|swagger.yml|url> --consumption consumption-graph.json
+```
 
 ## Run it locally
 
@@ -119,7 +128,7 @@ rift is an early version, and it would rather say nothing than guess. The honest
 
 - [x] `axios` support
 - [ ] `MISSING_FIELD`: fields the frontend reads that the backend does not return
-- [ ] A released jar, so the GitHub Action starts in seconds
+- [x] A released jar, so the GitHub Action starts in seconds
 - [ ] A summary comment on the pull request
 - [ ] `.js`/`.jsx` files and other extractors (Kotlin, Swift, Dart)
 
