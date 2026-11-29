@@ -40,18 +40,43 @@ runs:
       with:
         node-version: "22"
 
-    - name: Build rift
+    - name: Get rift
+      id: rift
       shell: bash
-      working-directory: ${{ github.action_path }}
+      env:
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_REPOSITORY: ${{ github.action_repository }}
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        mvn -B -q -f core/pom.xml package -DskipTests
-        npm --prefix extractor-ts ci --silent
-        npm --prefix extractor-ts run build --silent
+        dir="$RUNNER_TEMP/rift"
+        mkdir -p "$dir"
+
+        if [[ "$ACTION_REF" =~ ^v[0-9] ]]; then
+          # A released version: download the ready-made files.
+          base="https://github.com/$ACTION_REPOSITORY/releases/download/$ACTION_REF"
+          for file in rift.jar rift-extractor.cjs SHA256SUMS; do
+            curl -fsSL --retry 3 -o "$dir/$file" "$base/$file"
+          done
+          (cd "$dir" && sha256sum -c SHA256SUMS)
+        else
+          # Not a release tag (for example @main, or a local use): build from source.
+          (cd "$ACTION_PATH" \
+            && mvn -B -q -f core/pom.xml package -DskipTests \
+            && npm --prefix extractor-ts ci --silent \
+            && npm --prefix extractor-ts run bundle --silent)
+          cp "$ACTION_PATH/core/target/rift.jar" "$dir/rift.jar"
+          cp "$ACTION_PATH/extractor-ts/dist/rift-extractor.cjs" "$dir/rift-extractor.cjs"
+        fi
+
+        echo "jar=$dir/rift.jar" >> "$GITHUB_OUTPUT"
+        echo "extractor=$dir/rift-extractor.cjs" >> "$GITHUB_OUTPUT"
 
     - name: Run rift
       shell: bash
       env:
         RIFT_ROOT: ${{ github.action_path }}
+        RIFT_JAR: ${{ steps.rift.outputs.jar }}
+        RIFT_EXTRACTOR: ${{ steps.rift.outputs.extractor }}
         FRONTEND: ${{ inputs.frontend }}
         SPEC: ${{ inputs.spec }}
         BASE_URLS: ${{ inputs.base-url }}

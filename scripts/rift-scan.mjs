@@ -15,8 +15,8 @@ const MIN_JAVA = 21;
 const USAGE_ERROR = 2;
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const extractor = join(root, "extractor-ts", "dist", "index.js");
-const jar = join(root, "core", "target", "rift.jar");
+const extractor = process.env.RIFT_EXTRACTOR || join(root, "extractor-ts", "dist", "index.js");
+const jar = process.env.RIFT_JAR || join(root, "core", "target", "rift.jar");
 
 // Findings name files relative to the frontend directory. Prefixing them with where that directory
 // lives (relative to the current one) lets editors and GitHub annotations find the files.
