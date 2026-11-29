@@ -30,3 +30,9 @@ export const unknownPrefix = (baseUrl: string) => fetch(`${baseUrl}/api/q`);
 
 // Expected: GET /api/windowfetch, literal, confidence 1
 export const viaWindow = () => window.fetch("/api/windowfetch");
+
+// Expected: GET, url null, dynamic, confidence 0 (an absolute url is another server)
+export const thirdParty = () => fetch("https://api.github.com/users");
+
+// Expected: GET, url null, dynamic, confidence 0 (protocol relative url)
+export const protocolRelative = () => fetch("//cdn.example.com/lib.js");
