@@ -42,7 +42,7 @@ Any language can be supported by writing an extractor that emits this format.
 | `file` | string | Path of the source file, relative to the scanned directory. |
 | `line` | number | Line of the call, starting at 1. |
 | `confidence` | number | From `0.0` to `1.0`. How sure the extractor is about `method` and `url`. |
-| `fieldsRead` | string[] | Response fields the code reads. Empty until field tracking is implemented. |
+| `fieldsRead` | string[] | Fields of the response body that the code reads, sorted. `name` is a field of the body, `[].name` a field of the items of a list body. Only fields read in the same function as the call are seen. |
 
 ## Rules
 
@@ -82,3 +82,14 @@ Unknown parts are written as `{name}` in `url`. Backends and frontends often nam
 - A URL must start with fixed text. One that starts with something unknown could be any path, so it is reported as `dynamic`.
 - `axios` calls: `axios.get(...)` and the other verbs, `axios({ ... })`, `.request({ ... })`, and instances from `axios.create({ baseURL })` (also when imported from another file). The `baseURL` is joined to the URL the way axios does it.
 - Absolute URLs (`https://host/...`, `//host/...`) point to another server, so they are reported as `dynamic`.
+
+## Response fields (`fieldsRead`)
+
+The TypeScript extractor follows the parsed response body from the call (`await res.json()`, `.then((r) => r.json())`, axios's `response.data` or `{ data }`) and records the fields it reads:
+
+- `body.name`, `body["name"]` and `const { name } = body`, also behind optional chaining or casts.
+- For a list body: `list.map((item) => item.name)`, `for (const item of list)`, `list[0].name`, `list.filter(...).map(...)` and `list.find(...).name`, written as `[].name`.
+- Only the first level is recorded: `body.owner.name` records `owner`.
+- Assigning, deleting or incrementing a field is not a read.
+- Only a `const` is followed (a `let` may be reassigned). Members every object or array has (`length`, `map`, `toString`...) are ignored.
+- When the body is returned or passed to another function, what happens next is not followed. The extractor can miss fields, but it does not invent any.

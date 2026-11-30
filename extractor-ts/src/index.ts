@@ -9,6 +9,7 @@ import {
 } from "ts-morph";
 import { writeFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
+import { fieldsReadBy } from "./fields.js";
 
 type UrlKind = "literal" | "template" | "dynamic";
 
@@ -437,7 +438,8 @@ function extract(directory: string): ConsumptionGraph {
   const calls: ConsumedCall[] = [];
   for (const sourceFile of project.getSourceFiles()) {
     for (const call of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-      const found = readFetch(call) ?? readAxios(call);
+      const fetched = readFetch(call);
+      const found = fetched ?? readAxios(call);
       if (!found) continue;
 
       calls.push({
@@ -447,7 +449,7 @@ function extract(directory: string): ConsumptionGraph {
         file: toPosix(relative(root, sourceFile.getFilePath())),
         line: call.getStartLineNumber(),
         confidence: found.url.confidence,
-        fieldsRead: [],
+        fieldsRead: found.url.url === null ? [] : fieldsReadBy(call, fetched ? "fetch" : "axios"),
       });
     }
   }
