@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Run the released action on the demo (fail-on never, so this job passes)
-        uses: thomasbatista/rift@v0.1.0
+        uses: thomasbatista/rift@v0.2.0
         with:
           frontend: examples/drift-demo/frontend
           spec: examples/drift-demo/openapi.json

@@ -53,7 +53,7 @@ The exit code is `1`, so a CI job fails. Each missing field points at the line t
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: thomasbatista/rift@v0.1.0
+- uses: thomasbatista/rift@v0.2.0
   with:
     frontend: webapp/src
     spec: server/openapi.json
