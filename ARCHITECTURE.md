@@ -44,9 +44,17 @@ A `let` is followed only if it never changes the path; one that is reassigned ha
 
 Confidence travels with every finding. A missing endpoint carries the confidence of the call that produced it. An orphan carries the share of frontend calls that were understood, because the less of the frontend was read, the likelier an unused endpoint is used by a call that was not.
 
+## Response fields
+
+Besides endpoints, rift compares the fields of responses.
+
+**In the extractor**, `fields.ts` follows the parsed body from the call (`await res.json()`, `.then((r) => r.json())`, axios's `response.data` or `{ data }`) to the places where it is read: `body.name`, `body["name"]`, `const { name } = body`, and, for a list, `list.map((item) => item.name)`, `for (const item of list)` or `list[0].name`. The result is `fieldsRead` on the call: `name` for a field of the body and `[].name` for a field of the items of a list. Only a `const` is followed, a write (`body.x = 1`) is not a read, and when the body is returned or handed to another function the extractor stops: it can miss fields but never invents one.
+
+**In the core**, `OpenApiLoader` reads the first success response of each operation into a `ResponseShape`: the fields it declares, written the same way, or `UNKNOWN` when the spec says too little (no properties, `additionalProperties`, text, no body). `DiffEngine` compares them only when the call matches exactly one endpoint strictly and the shape is known. A field that is read but not declared is a `MISSING_FIELD`, with the closest declared name as a suggestion (edit distance and containment, so `owner` suggests `ownerName`).
+
 ## Decisions worth knowing
 
 - **Precision over coverage.** A false alarm costs more trust than a missed finding, so uncertain calls are skipped and counted in the coverage line instead of reported.
 - **Silence by default.** Findings below `--min-confidence` are hidden, and the report always says how many.
-- **Only endpoints that break the frontend fail the build.** A missing endpoint fails it. An orphan is a cleanup candidate, so it does not, unless you ask with `--fail-on all`.
+- **Only what breaks the frontend fails the build.** A missing endpoint or a missing field fails it. An orphan is a cleanup candidate, so it does not, unless you ask with `--fail-on all`.
 - **Exit codes are part of the interface.** `1` means findings, `2` means rift could not run, so a broken setup never looks like a clean pass.

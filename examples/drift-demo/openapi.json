@@ -3,21 +3,58 @@
   "info": { "title": "Drift demo API", "version": "1.0.0" },
   "paths": {
     "/api/projects": {
-      "get": { "responses": { "200": { "description": "List projects" } } },
+      "get": {
+        "responses": {
+          "200": {
+            "description": "List projects",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } }
+              }
+            }
+          }
+        }
+      },
       "post": { "responses": { "201": { "description": "Create a project" } } }
     },
     "/api/projects/{id}": {
       "parameters": [
         { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
       ],
-      "get": { "responses": { "200": { "description": "Get a project" } } },
-      "patch": { "responses": { "200": { "description": "Rename a project" } } }
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Get a project",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" } } }
+          }
+        }
+      },
+      "patch": {
+        "responses": {
+          "200": {
+            "description": "Rename a project",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" } } }
+          }
+        }
+      }
     },
     "/api/users/me": {
       "get": { "responses": { "200": { "description": "The signed in user" } } }
     },
     "/api/health": {
       "get": { "responses": { "200": { "description": "Health check" } } }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "ownerName": { "type": "string" }
+        }
+      }
     }
   }
 }

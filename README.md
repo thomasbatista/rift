@@ -4,9 +4,9 @@
 
 **Catches contract drift between a backend API spec and the frontend code that really calls it.**
 
-![rift catching two planted drifts](docs/demo.gif)
+![rift catching four planted drifts](docs/demo.gif)
 
-Rename a field or an endpoint on the backend and everything still compiles, every test still passes, and the frontend breaks in production. rift reads your frontend code, compares the HTTP calls it finds with your OpenAPI/Swagger spec, and fails the pull request when they disagree.
+Rename a field or an endpoint on the backend and everything still compiles, every test still passes, and the frontend breaks in production. rift reads your frontend code, compares the HTTP calls it finds, and the response fields it reads, with your OpenAPI/Swagger spec, and fails the pull request when they disagree.
 
 It is static analysis only: rift reads source files and a spec. It never calls your server and never touches a database.
 
@@ -18,13 +18,13 @@ That is what makes rift work on code as it already is. Client generation and con
 
 ## See it work
 
-[`examples/drift-demo`](examples/drift-demo) is a tiny project with two planted drifts: the backend replaced `PUT` with `PATCH`, and renamed `/api/users/profile` to `/api/users/me`.
+[`examples/drift-demo`](examples/drift-demo) is a tiny project with four planted drifts: the backend replaced `PUT` with `PATCH`, renamed `/api/users/profile` to `/api/users/me`, and renamed the field `owner` to `ownerName`, which the frontend still reads (from an object and from a list).
 
 ```
 $ node scripts/rift-scan.mjs --frontend examples/drift-demo/frontend --spec examples/drift-demo/openapi.json
 
 rift  examples/drift-demo/openapi.json
-Frontend calls read: 5 of 6 (83%)
+Frontend calls read: 7 of 8 (88%)
 
 MISSING_ENDPOINT (2)
   PUT    /api/projects/{id}   examples/drift-demo/frontend/src/api.ts:17   [0.80]
@@ -32,18 +32,22 @@ MISSING_ENDPOINT (2)
   GET    /api/users/profile   examples/drift-demo/frontend/src/api.ts:22   [1.00]
       The backend does not declare GET /api/users/profile
 
-ORPHAN_ENDPOINT (3)
-  GET    /api/health   [0.83]
-  PATCH  /api/projects/{id}   [0.83]
-  GET    /api/users/me   [0.83]
+MISSING_FIELD (2)
+  GET    /api/projects/{id}   examples/drift-demo/frontend/src/api.ts:33   [0.80]
+      GET /api/projects/{id} returns no field "owner". It returns: id, name, ownerName. Did you mean "ownerName"?
+  GET    /api/projects   examples/drift-demo/frontend/src/api.ts:40   [1.00]
+      GET /api/projects returns a list whose items have no field "owner". They have: id, name, ownerName. Did you mean "ownerName"?
 
-2 missing, 3 orphan.
+ORPHAN_ENDPOINT (3)
+  GET    /api/health   [0.88]
+  PATCH  /api/projects/{id}   [0.88]
+  GET    /api/users/me   [0.88]
+
+2 missing, 2 missing fields, 3 orphan.
 1 frontend call(s) could not be resolved and were not checked.
 ```
 
-The exit code is `1`, so a CI job fails. Notice the two orphans `PATCH /api/projects/{id}` and `GET /api/users/me`: they exist on the backend and nobody calls them, which is the fingerprint of a rename the frontend did not follow.
-
-The one call rift could not read (`fetch(url)` with `url` coming from a parameter) is reported as unread instead of guessed.
+The exit code is `1`, so a CI job fails. Each missing field points at the line that reads it and suggests the name the backend uses now. The orphans `PATCH /api/projects/{id}` and `GET /api/users/me` are the fingerprint of the renames the frontend did not follow. The one call rift could not read (`fetch(url)` with `url` coming from a parameter) is reported as unread instead of guessed.
 
 ## Use it in GitHub Actions
 
@@ -87,7 +91,7 @@ If `java` on your PATH is older than 21, point to a newer one with `--java <path
 | `--spec <file\|url>` | Backend spec: Swagger 2.0 or OpenAPI 3, JSON or YAML. |
 | `--base-url "<expr>"` | An expression that holds the server address, such as `this.getBaseURL()`. It is not part of the API path. Repeatable. |
 | `--min-confidence <0..1>` | Hide findings below this confidence (default `0.8`). `0` shows everything. |
-| `--fail-on missing\|all\|never` | What makes the exit code `1` (default `missing`). |
+| `--fail-on missing\|all\|never` | What makes the exit code 1(defaultmissing: missing endpoints and missing fields). |
 | `--format text\|json\|github` | Output format (default `text`). |
 | `--file-prefix <dir>` | Added in front of file paths. `rift-scan` sets it for you. |
 | `--no-color` | Plain output. |
@@ -109,6 +113,8 @@ Exit codes: `0` nothing to report, `1` findings, `2` bad usage or unreadable inp
 
 None of these breaks the running app: the server has every route the client code that is actually used calls. What they show is a spec that drifted from the code, and two dead client methods. The first three would mislead anyone generating a client from that spec.
 
+Fields: the Focalboard spec does not declare the fields of its responses, so rift reports nothing about them there instead of guessing.
+
 To reproduce:
 
 ```bash
@@ -122,15 +128,16 @@ node scripts/rift-scan.mjs \
 
 ## What rift does not do (yet)
 
-rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands `fetch` and `axios` calls in `.ts`/`.tsx` files, it checks endpoints and methods but not response fields, and a URL it cannot work out is reported as unread.
+rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands fetchandaxioscalls in.ts/.tsx files, it checks response fields only when the frontend reads them in the same function as the call, and a URL it cannot work out is reported as unread.
 
 ## Roadmap
 
 - [x] `axios` support
-- [ ] `MISSING_FIELD`: fields the frontend reads that the backend does not return
+- [x] `MISSING_FIELD`: fields the frontend reads that the backend does not return
 - [x] A released jar, so the GitHub Action starts in seconds
 - [ ] A summary comment on the pull request
 - [ ] `.js`/`.jsx` files and other extractors (Kotlin, Swift, Dart)
+- [ ] Follow a response body that a function returns, so the fields its callers read are seen
 
 ## How it is built
 

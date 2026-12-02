@@ -46,8 +46,11 @@ jobs:
           set -e
           test "$code" -eq 1
           grep -q "MISSING_ENDPOINT (2)" report.txt
+          grep -q "MISSING_FIELD (2)" report.txt
           grep -q "/api/users/profile" report.txt
           grep -q "only for GET, PATCH, not for PUT" report.txt
+          grep -q 'returns no field "owner"' report.txt
+          grep -q 'Did you mean "ownerName"?' report.txt
 
   action:
     name: The GitHub Action works

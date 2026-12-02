@@ -35,7 +35,11 @@ The method is read only from a plain `method: "POST"` (no `method` means GET). I
 
 ## What is compared
 
-- **Endpoints and methods only.** Request and response schemas are not compared: there is no check for fields the frontend reads that the backend does not return, and no type mismatch check. The `fieldsRead` entry of the graph format exists but is always empty. (Some specs, like Focalboard's, do not declare their fields at all.)
+- **Endpoints, methods and the fields of success responses.** A field is checked only when the spec describes the response (an object with `properties`, or a list of them) and the frontend reads it in the same function as the call. Objects without properties or with `additionalProperties`, text and empty responses are not judged. For `allOf`, `anyOf` and `oneOf`, a field counts as declared when any part declares it.
+- **Only the first level of a response.** `data.owner.name` is checked as `owner`; nested fields are not compared, and types never are.
+- **Fields are seen only where they are read.** If a function returns the body (`return res.json()`) or hands it to another function, what the callers read is not followed: rift can miss a field, but it does not invent one. Only `const` variables are followed, and assigning to a field is not reading it.
+- A list read as an object, or an object read as a list, is left alone.
+- Request bodies and query parameters are not compared.
 - **Orphans only speak about the scanned frontend.** A mobile app, a script or a test may call an endpoint the web frontend does not. Their confidence is the share of frontend calls rift could read.
 - rift trusts the spec. A spec that is out of date is exactly the kind of thing it reports, but it cannot tell which side is wrong: that takes a person reading both.
 
