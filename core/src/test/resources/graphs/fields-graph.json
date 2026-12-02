@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "extractor": "ts",
+  "calls": [
+    { "method": "GET", "url": "/projects/{id}", "urlKind": "template", "file": "src/projects.ts", "line": 7, "confidence": 0.8, "fieldsRead": ["name", "owner"] },
+    { "method": "GET", "url": "/projects", "urlKind": "literal", "file": "src/projects.ts", "line": 15, "confidence": 1, "fieldsRead": ["[].name"] }
+  ]
+}

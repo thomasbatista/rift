@@ -42,6 +42,19 @@ class GithubReporterTest {
     }
 
     @Test
+    void aMissingFieldIsAnnotatedLikeAMissingEndpoint() {
+        Finding field = new Finding(Rule.MISSING_FIELD, "GET", "/api/projects/{id}",
+                "frontend/src/api.ts", 7, 0.8, "GET /api/projects/{id} returns no field \"owner\".");
+
+        String output = new GithubReporter(finding -> true).render(report(field));
+
+        assertEquals("::error file=frontend/src/api.ts,line=7,title=rift MISSING_FIELD::"
+                        + "GET /api/projects/{id} returns no field \"owner\".",
+                output.lines().findFirst().orElseThrow());
+        assertTrue(output.contains("0 missing, 1 missing field, 0 orphan."));
+    }
+
+    @Test
     void endpointsWithoutALocationGoIntoACollapsedGroup() {
         String output = new GithubReporter(finding -> true).render(report(ORPHAN));
 

@@ -124,6 +124,19 @@ class CheckCommandTest {
         assertEquals("", CheckCommand.normalizePrefix(""));
     }
 
+    @Test
+    void aMissingFieldIsReportedAndFailsTheBuild() throws Exception {
+        Result result = run("check",
+                "--spec", resource("/specs/openapi3-schemas.json"),
+                "--consumption", resource("/graphs/fields-graph.json"));
+
+        assertEquals(1, result.exitCode(), result.err());
+        assertTrue(result.out().contains("MISSING_FIELD (1)"));
+        assertTrue(result.out().contains("GET /projects/{id} returns no field \"owner\". "
+                + "It returns: id, name, ownerName. Did you mean \"ownerName\"?"));
+        assertTrue(result.out().contains("src/projects.ts:7"));
+    }
+
     private static String[] check(String graph, String... extra) throws Exception {
         List<String> args = new ArrayList<>(List.of(
                 "check",

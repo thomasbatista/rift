@@ -1,7 +1,6 @@
 package dev.rift.report;
 
 import dev.rift.model.Finding;
-import dev.rift.model.Rule;
 
 import java.util.List;
 import java.util.Locale;
@@ -55,12 +54,9 @@ public final class GithubReporter {
     }
 
     private static String summary(Report report) {
-        long missing = report.findings().stream().filter(f -> f.rule() == Rule.MISSING_ENDPOINT).count();
-        long orphans = report.findings().stream().filter(f -> f.rule() == Rule.ORPHAN_ENDPOINT).count();
         Coverage coverage = report.coverage();
 
-        StringBuilder summary = new StringBuilder();
-        summary.append(missing + orphans == 0 ? "No drift found." : missing + " missing, " + orphans + " orphan.");
+        StringBuilder summary = new StringBuilder(report.counts());
         summary.append(String.format(Locale.ROOT, " Frontend calls read: %d of %d (%.0f%%).",
                 coverage.resolvedCalls(), coverage.totalCalls(), coverage.ratio() * 100));
         if (report.hiddenFindings() > 0) {

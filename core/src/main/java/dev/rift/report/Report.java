@@ -1,6 +1,7 @@
 package dev.rift.report;
 
 import dev.rift.model.Finding;
+import dev.rift.model.Rule;
 
 import java.util.List;
 
@@ -17,5 +18,26 @@ public record Report(String spec, Coverage coverage, double minConfidence, int h
 
     public Report {
         findings = List.copyOf(findings);
+    }
+
+    /** One sentence with the number of findings of each kind, or "No drift found." */
+    public String counts() {
+        long missing = count(Rule.MISSING_ENDPOINT);
+        long fields = count(Rule.MISSING_FIELD);
+        long orphans = count(Rule.ORPHAN_ENDPOINT);
+
+        if (missing + fields + orphans == 0) {
+            return "No drift found.";
+        }
+
+        StringBuilder sentence = new StringBuilder().append(missing).append(" missing");
+        if (fields > 0) {
+            sentence.append(", ").append(fields).append(" missing field").append(fields == 1 ? "" : "s");
+        }
+        return sentence.append(", ").append(orphans).append(" orphan.").toString();
+    }
+
+    private long count(Rule rule) {
+        return findings.stream().filter(finding -> finding.rule() == rule).count();
     }
 }

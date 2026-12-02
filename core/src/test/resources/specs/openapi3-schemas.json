@@ -1,0 +1,83 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Shapes", "version": "1.0" },
+  "paths": {
+    "/projects": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } } } }
+          }
+        }
+      }
+    },
+    "/projects/{id}": {
+      "get": { "responses": { "200": { "$ref": "#/components/responses/ProjectResponse" } } }
+    },
+    "/open": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "a": { "type": "string" } }, "additionalProperties": true } } }
+          }
+        }
+      }
+    },
+    "/free": {
+      "get": {
+        "responses": {
+          "200": { "description": "ok", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    },
+    "/text": {
+      "get": {
+        "responses": {
+          "200": { "description": "ok", "content": { "text/plain": { "schema": { "type": "string" } } } }
+        }
+      }
+    },
+    "/nothing": {
+      "get": { "responses": { "204": { "description": "no content" } } }
+    },
+    "/combined": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/Project" },
+                    { "type": "object", "properties": { "extra": { "type": "string" } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Project": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "ownerName": { "type": "string" }
+        }
+      }
+    },
+    "responses": {
+      "ProjectResponse": {
+        "description": "A project",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Project" } } }
+      }
+    }
+  }
+}

@@ -37,7 +37,7 @@ public final class TextReporter {
                 continue;
             }
 
-            String shade = rule == Rule.MISSING_ENDPOINT ? RED : YELLOW;
+            String shade = rule == Rule.ORPHAN_ENDPOINT ? YELLOW : RED;
             out.append(NL).append(paint(shade, rule.name() + " (" + findings.size() + ")")).append(NL);
             for (Finding finding : findings) {
                 out.append(line(finding, rule)).append(NL);
@@ -56,23 +56,17 @@ public final class TextReporter {
         }
         line.append("   ").append(paint(DIM, String.format(Locale.ROOT, "[%.2f]", finding.confidence())));
 
-        // An orphan's message only repeats the line above. A missing endpoint's message explains it.
-        if (rule == Rule.MISSING_ENDPOINT) {
+        // An orphan's message only repeats the line above. The other messages explain the finding.
+        if (rule != Rule.ORPHAN_ENDPOINT) {
             line.append(NL).append("      ").append(finding.message());
         }
         return line.toString();
     }
 
     private String summary(Report report) {
-        long missing = report.findings().stream().filter(f -> f.rule() == Rule.MISSING_ENDPOINT).count();
-        long orphans = report.findings().stream().filter(f -> f.rule() == Rule.ORPHAN_ENDPOINT).count();
-
         StringBuilder out = new StringBuilder();
-        if (missing + orphans == 0) {
-            out.append(paint(GREEN, "No drift found.")).append(NL);
-        } else {
-            out.append(missing).append(" missing, ").append(orphans).append(" orphan.").append(NL);
-        }
+        String counts = report.counts();
+        out.append(report.findings().isEmpty() ? paint(GREEN, counts) : counts).append(NL);
 
         if (report.hiddenFindings() > 0) {
             out.append(String.format(Locale.ROOT,
