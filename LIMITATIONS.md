@@ -37,7 +37,7 @@ The method is read only from a plain `method: "POST"` (no `method` means GET). I
 
 - **Endpoints, methods and the fields of success responses.** A field is checked only when the spec describes the response (an object with `properties`, or a list of them) and the frontend reads it in the same function as the call. Objects without properties or with `additionalProperties`, text and empty responses are not judged. For `allOf`, `anyOf` and `oneOf`, a field counts as declared when any part declares it.
 - **Only the first level of a response.** `data.owner.name` is checked as `owner`; nested fields are not compared, and types never are.
-- **Fields are seen only where they are read.** If a function returns the body (`return res.json()`) or hands it to another function, what the callers read is not followed: rift can miss a field, but it does not invent one. Only `const` variables are followed, and assigning to a field is not reading it.
+- **Fields are followed through returns, not through arguments.** If a function returns the body or the response (and has a single `return`), the code that calls it is followed, up to 25 callers. If the body is passed to a function as an argument (`parse(response)`), or the function has several returns, rift stops there: it can miss a field, but it does not invent one. Only `const` variables are followed, and a field the code assigns itself (`body.selected = true`) does not count.
 - A list read as an object, or an object read as a list, is left alone.
 - Request bodies and query parameters are not compared.
 - **Orphans only speak about the scanned frontend.** A mobile app, a script or a test may call an endpoint the web frontend does not. Their confidence is the share of frontend calls rift could read.

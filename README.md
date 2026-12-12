@@ -128,7 +128,7 @@ node scripts/rift-scan.mjs \
 
 ## What rift does not do (yet)
 
-rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands fetchandaxioscalls in.ts/.tsx files, it checks response fields only when the frontend reads them in the same function as the call, and a URL it cannot work out is reported as unread.
+rift is an early version, and it would rather say nothing than guess. The honest list is in [LIMITATIONS.md](LIMITATIONS.md). The short version: it only understands fetchandaxioscalls in.ts/.tsx files, it checks response fields it can follow from the call (in the same function, or in the callers of a function that returns the response), and a URL it cannot work out is reported as unread.
 
 ## Roadmap
 
@@ -137,7 +137,8 @@ rift is an early version, and it would rather say nothing than guess. The honest
 - [x] A released jar, so the GitHub Action starts in seconds
 - [ ] A summary comment on the pull request
 - [ ] `.js`/`.jsx` files and other extractors (Kotlin, Swift, Dart)
-- [ ] Follow a response body that a function returns, so the fields its callers read are seen
+- [x] Follow a response body that a function returns, so the fields its callers read are seen
+- [ ] Follow a response passed to a helper function (argument to parameter)
 
 ## How it is built
 

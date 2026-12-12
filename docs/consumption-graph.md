@@ -92,4 +92,4 @@ The TypeScript extractor follows the parsed response body from the call (`await 
 - Only the first level is recorded: `body.owner.name` records `owner`.
 - Assigning, deleting or incrementing a field is not a read.
 - Only a `const` is followed (a `let` may be reassigned). Members every object or array has (`length`, `map`, `toString`...) are ignored.
-- When the body is returned or passed to another function, what happens next is not followed. The extractor can miss fields, but it does not invent any.
+- When a function with a single `return` returns the body or the response, the callers of that function are followed too (up to 25): `const project = await getProject(id); project.name` counts for the call inside `getProject`. When the body is passed to a function as an argument, or the function has several returns, it is not followed. A field the code assigns itself (`body.selected = true`) does not count. The extractor can miss fields, but it does not invent any.
